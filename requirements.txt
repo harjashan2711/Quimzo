@@ -1,0 +1,5 @@
+yt-dlp
+faster-whisper>=1.1   # only needed for --captions / auto mode
+opencv-python-headless>=4.10   # fill-frame framing (face detection); without it the blurred layout is used
+fastapi>=0.115        # web app (python -m clipforge web)
+uvicorn>=0.30         # web app server

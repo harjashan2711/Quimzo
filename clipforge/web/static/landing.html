@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F6F7F5">
+<title>Quimzo · Long video in. Shorts out.</title>
+<meta name="description" content="Quimzo finds the moments worth posting, cuts them vertical, writes the captions, and leaves the final call to you. Runs on this computer. No account.">
+<link rel="icon" type="image/svg+xml" href="/static/brand/quimzo-icon.svg">
+<link rel="apple-touch-icon" href="/static/brand/quimzo-icon-512.png">
+<link rel="preload" href="/static/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/fonts/GeistMono-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/fonts/fonts.css">
+<style>
+:root{--bg:#F6F7F5;--card:#FFFFFF;--ink:#0E1A1C;--sub:#55636A;--line:#E2E6E4;--lagoon:#00857C;--lagoon-d:#006B64;--tint:#DDF4F0;--glow:#5FE6D4;--dsub:#A9B8BC;--dline:#27363A;
+--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;--out:cubic-bezier(.16,1,.3,1);--snap:cubic-bezier(.76,0,.24,1);--lift:0 1px 2px rgba(14,26,28,.06),0 16px 40px rgba(14,26,28,.08)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lagoon);outline-offset:3px}
+.rev :focus-visible{outline-color:var(--glow)}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:32px}
+.skip{position:absolute;left:12px;top:-100px;z-index:100;padding:12px 20px;border-radius:999px;background:var(--ink);color:#fff;font:500 16px var(--sans);text-decoration:none}
+.skip:focus{top:12px}
+#how,#review,#local{scroll-margin-top:96px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+p,h1,h2,h3{margin:0}
+
+.top{position:sticky;top:0;z-index:20;background:var(--bg)}
+.topin{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+.logo{display:flex;align-items:center;min-height:44px;text-decoration:none}
+.logo img{display:block;height:30px;width:auto}
+.nav{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500}
+.nl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;color:var(--sub);transition:color .2s,background .2s}
+.nl:hover{color:var(--ink);background:#ECEFED}
+
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--lagoon);color:#fff;font:500 16px var(--sans);text-decoration:none;cursor:pointer;transition:background .2s,transform .18s var(--out)}
+.btn:hover{background:var(--lagoon-d);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:var(--ink)}
+.btn.dark:hover{background:#22363A}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.ghost:hover{background:rgba(127,127,127,.14)}
+.btn.white{background:#fff;color:var(--ink)}
+.btn.white:hover{background:var(--tint)}
+
+.hero{padding-top:72px;text-align:center;display:flex;flex-direction:column;align-items:center}
+h1{font-size:clamp(50px,8.6vw,112px);font-weight:600;line-height:1;letter-spacing:-.05em;max-width:1000px;animation:rise .9s var(--out) .05s both}
+h1 span{color:var(--lagoon)}
+.lede{margin-top:24px;max-width:560px;font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--sub);animation:rise .9s var(--out) .15s both}
+/* Opens the studio with this link filled in (GET /studio?source=...&mode=auto). Nothing is sent anywhere from here. */
+.linkbox{margin-top:32px;width:min(100%,560px);display:flex;align-items:center;gap:6px;padding:6px;background:var(--card);border-radius:999px;box-shadow:var(--lift);animation:rise .9s var(--out) .25s both}
+.linkbox input[type=text]{flex:1;min-width:0;height:48px;padding:0 18px;border:0;background:none;color:var(--ink);font:400 16px var(--sans);border-radius:999px}
+.linkbox input::placeholder{color:var(--sub);opacity:1}
+.linkbox input:focus-visible{outline-offset:0}
+.rights{margin-top:14px;font-size:14px;color:var(--sub);animation:rise .9s var(--out) .3s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+
+.cuttrack{--cs:clamp(520px,calc(100svh - 84px),780px);--d:200px;height:calc(var(--cs) + var(--d));view-timeline:--cut block;margin-top:48px}
+.cutstick{position:sticky;top:84px;height:var(--cs);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.frame{position:relative;container-type:inline-size;width:min(100%,1080px);aspect-ratio:16/9;clip-path:inset(0 34.2% round 22px)}
+.shot{position:absolute;inset:0;background:#CFDAD8;overflow:hidden}
+.vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#CFDAD8}
+.frame::after,.vert::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;z-index:3;pointer-events:none;background:linear-gradient(to top,rgba(6,12,14,.84),rgba(6,12,14,.5) 48%,rgba(6,12,14,0))}
+.cap{position:absolute;left:35cqw;right:35cqw;bottom:7%;text-shadow:0 1px 8px rgba(0,0,0,.6);z-index:4;text-align:center;font-weight:600;letter-spacing:-.03em;font-size:3.2cqw;line-height:1.1;color:#fff}
+.cap em{font-style:normal;background:var(--lagoon);padding:.02em .22em;border-radius:.2em}
+.pill{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;max-width:100%;text-align:center;padding:6px 12px;border-radius:999px;background:var(--card);box-shadow:var(--lift);font:400 13px var(--mono);color:var(--sub)}
+.pill b{font-weight:500;color:var(--ink)}
+
+h2{font-size:clamp(38px,5.4vw,68px);font-weight:600;line-height:1.04;letter-spacing:-.045em}
+.tltrack{--ts:clamp(560px,calc(100svh - 76px),780px);--d:260px;height:calc(var(--ts) + var(--d));view-timeline:--tl block}
+.tlstick{position:sticky;top:76px;height:var(--ts);display:flex;flex-direction:column;justify-content:space-evenly;gap:20px;text-align:center}
+.tlbar{position:relative;container-type:inline-size;height:40px;border-radius:12px;background-color:var(--card);background-image:repeating-linear-gradient(90deg,var(--line) 0 1.5px,transparent 1.5px 8px);box-shadow:var(--lift)}
+.mom{position:absolute;top:0;bottom:0;background:var(--lagoon);border-radius:4px;transform-origin:left}
+.m1{left:9%;width:7%}.m2{left:46%;width:5%}.m3{left:78%;width:8%}
+.ph{position:absolute;top:-6px;bottom:-6px;left:100%;width:2px;background:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,200px));justify-content:center;gap:clamp(12px,3vw,32px)}
+.cardv{margin:0;min-width:0}
+.vert{position:relative;aspect-ratio:9/16;container-type:size;border-radius:16px;overflow:hidden;box-shadow:var(--lift);background:#CFDAD8}
+.vert .cap{left:7%;right:7%;bottom:7%;font-size:9.5cqw}
+.note{margin:0;font:400 13px var(--mono);color:var(--sub);text-align:center}
+.rev .note{color:var(--dsub);max-width:300px}
+.cardv figcaption{margin-top:10px;font:400 13px var(--mono);color:var(--sub)}
+
+.how{padding-block:112px 120px}
+.how h2{max-width:640px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.step{padding:28px;background:var(--card);border-radius:20px;transition:transform .3s var(--out),box-shadow .3s}
+.step:hover{transform:translateY(-4px);box-shadow:var(--lift)}
+.step span{font:400 14px var(--mono);color:var(--lagoon)}
+.step h3{margin-top:56px;font-size:24px;font-weight:600;letter-spacing:-.03em}
+.step p{margin-top:8px;font-size:16px;line-height:1.5;color:var(--sub)}
+
+.rev{background:var(--ink);color:#fff;border-radius:32px;margin-inline:16px}
+.revin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:88px}
+.facts{margin:24px 0 0;padding:0;list-style:none;font-size:18px;line-height:1.5;color:var(--dsub)}
+.facts li{padding:12px 0;border-top:1px solid var(--dline)}
+.tray{display:flex;flex-direction:column;align-items:center;gap:16px}
+.deck{width:min(100%,240px)}
+.deck .vert{box-shadow:none;transform-origin:50% 100%}
+.deck .vert.left-approved{transition:transform .46s var(--snap),opacity .46s;transform:translateY(40%) scale(.3);opacity:0}
+.deck .vert.left-rejected{transition:transform .36s var(--snap),opacity .36s;transform:rotateX(82deg);opacity:0}
+.chip{position:absolute;left:10px;top:10px;z-index:5;background:#fff;color:var(--ink);font:500 12px var(--mono);padding:4px 8px;border-radius:999px}
+.decide{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(100%,300px)}
+.reelrow{display:flex;gap:6px;width:min(100%,300px)}
+.slot{flex:1;height:34px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:#1B2A2E;font:400 12px var(--mono);color:var(--dsub);transition:background .3s,color .3s}
+.slot.approved{background:var(--glow);color:var(--ink)}
+.slot.rejected{background:transparent;box-shadow:inset 0 0 0 1px var(--dline)}
+.donebox{width:min(100%,300px);padding:32px 0;text-align:center}
+.donebox strong{display:block;font-size:36px;font-weight:600;letter-spacing:-.04em;margin-bottom:14px}
+
+.end{padding-block:120px 96px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
+.end h2{max-width:760px}
+.end p{font-size:18px;color:var(--sub)}
+.end .btn{min-height:54px;padding:0 30px;font-size:17px}
+.foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-block:24px 32px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+
+/* Scroll scenes: CSS scroll-driven animations only, no JS. */
+@supports (animation-timeline:view()){
+@media (prefers-reduced-motion:no-preference){
+/* Ranges are measured from when a track first enters the screen; "pinned" starts at 100svh minus the sticky offset. */
+.cuttrack{--pin:calc(100svh - 84px)}
+.tltrack{--pin:calc(100svh - 76px);--a:calc(var(--pin) - 35svh);--L:calc(35svh + var(--d) * .9)}
+.frame{animation:wide linear both;animation-timeline:--cut;animation-range:cover 45svh cover calc(100svh - 84px + 100px)}
+.frame .cap{animation:capIn linear both;animation-timeline:--cut;animation-range:cover calc(100svh - 84px + 60px) cover calc(100svh - 84px + 200px)}
+.ph{animation:headMove linear both;animation-timeline:--tl;animation-range:cover var(--a) cover calc(var(--a) + var(--L) * .8)}
+.mom{animation:momIn linear both;animation-timeline:--tl}
+.m1,.cardv.c1{animation-range:cover calc(var(--a) + var(--L) * .02) cover calc(var(--a) + var(--L) * .22)}
+.m2,.cardv.c2{animation-range:cover calc(var(--a) + var(--L) * .24) cover calc(var(--a) + var(--L) * .46)}
+.m3,.cardv.c3{animation-range:cover calc(var(--a) + var(--L) * .5) cover calc(var(--a) + var(--L) * .74)}
+.cardv{animation:lift linear both;animation-timeline:--tl}
+.rvl{animation:fadeUp linear both;animation-timeline:view();animation-range:entry 0% cover 26%}
+}}
+@keyframes wide{from{clip-path:inset(0 0 round 22px)}}
+@keyframes zoomUp{from{scale:1}to{scale:2.1}}
+@keyframes capIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes headMove{from{transform:translateX(-100cqw)}}
+@keyframes momIn{from{transform:scaleX(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(90px) scale(.92)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(32px)}}
+
+/* Without scroll-driven animations, or with reduced motion: every scene shows its finished state, no tall scroll tracks. */
+@media (prefers-reduced-motion:reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{animation:none!important;transition:none!important}
+.cuttrack,.tltrack{height:auto}
+.cutstick,.tlstick{position:static;height:auto;padding-block:40px}
+}
+@supports not (animation-timeline:view()){
+.cuttrack,.tltrack{height:auto}
+.cutstick,.tlstick{position:static;height:auto;padding-block:40px}
+}
+@media (max-width:800px){
+.wrap{padding-inline:16px}
+.nl{display:none}
+.logo img{height:26px}
+.hero{padding-top:44px}
+.grid3{grid-template-columns:minmax(0,1fr)}
+.step h3{margin-top:24px}
+.how{padding-block:72px}
+.rev{margin-inline:8px;border-radius:24px}
+.revin{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:56px}
+.cuttrack{--cs:clamp(440px,calc(100svh - 76px),800px);--d:180px}
+.tltrack{--ts:clamp(480px,calc(100svh - 76px),800px);--d:200px}
+.frame{clip-path:inset(0 34.2% round 14px)}
+.tlbar{height:56px}
+.tltrack h2{font-size:44px}
+.cards{gap:10px}
+.vert .cap{left:4%;right:4%;font-size:12px;line-height:1.15}
+.cardv figcaption{font-size:12px}
+.end{padding-block:72px}
+.linkbox{flex-wrap:wrap;border-radius:28px}
+.linkbox .btn{flex:1 1 100%}
+}
+@media (max-width:800px) and (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.frame{margin-block:111px;animation:wide linear both,zoomUp linear both;animation-timeline:--cut,--cut;animation-range:cover 45svh cover calc(100svh - 84px + 100px),cover 45svh cover calc(100svh - 84px + 100px)}}}
+@media (max-width:800px) and (prefers-reduced-motion:reduce){.cuttrack,.tltrack{height:auto}.cutstick,.tlstick{height:auto}}
+@media (max-width:800px){@supports not (animation-timeline:view()){.cuttrack,.tltrack{height:auto}.cutstick,.tlstick{height:auto}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap topin">
+  <a class="logo" href="/" aria-label="quimzo home"><img src="/static/brand/quimzo-logo.svg" alt="quimzo" width="116" height="30"></a>
+  <nav class="nav" aria-label="Main">
+    <a class="nl" href="#how">How it works</a>
+    <a class="nl" href="#review">Review</a>
+    <a class="nl" href="#local">Private</a>
+    <a class="btn dark" href="/studio">Open studio</a>
+  </nav>
+</div></header>
+
+<main id="main">
+<section class="wrap hero" id="hero">
+  <h1>Long video in. <span>Shorts out.</span></h1>
+  <p class="lede">Quimzo finds the moments worth posting, cuts them vertical, writes the captions, and leaves the final call to you.</p>
+  <form class="linkbox" action="/studio" method="get">
+    <label class="sr" for="link">Video link</label>
+    <input id="link" name="source" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste a video link">
+    <input type="hidden" name="mode" value="auto">
+    <button class="btn" type="submit">Find my clips</button>
+  </form>
+  <p class="rights">Use videos you own or have permission to clip.</p>
+</section>
+
+<section class="cuttrack wrap" aria-label="A wide video narrows into a vertical Short as you scroll (sample footage)">
+  <div class="cutstick">
+    <div class="frame">
+      <div class="shot"><video class="vid" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" poster="/static/media/cut-wide-poster.webp" data-src="/static/media/cut-wide.mp4"></video></div>
+      <p class="cap">Nobody told me <em>this</em></p>
+    </div>
+    <span class="pill"><b>9:16</b> Sample stock footage from Mixkit. Captions are illustrative.</span>
+  </div>
+</section>
+
+<section class="tltrack wrap" aria-label="Moments lift out of a long timeline as clips (sample footage)">
+  <div class="tlstick">
+    <h2>One long video.<br>Every moment worth posting.</h2>
+    <div class="tlbar" aria-hidden="true"><div class="mom m1"></div><div class="mom m2"></div><div class="mom m3"></div><div class="ph"></div></div>
+    <div class="cards">
+      <figure class="cardv c1">
+        <div class="vert"><div class="shot"><video class="vid" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" poster="/static/media/sample-1-poster.webp" data-src="/static/media/sample-1.mp4"></video></div><p class="cap">Start with the <em>ending</em></p></div>
+        <figcaption>Sample cut 01 · 0:06</figcaption>
+      </figure>
+      <figure class="cardv c2">
+        <div class="vert"><div class="shot"><video class="vid" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" poster="/static/media/sample-2-poster.webp" data-src="/static/media/sample-2.mp4"></video></div><p class="cap">Nobody told me <em>this</em></p></div>
+        <figcaption>Sample cut 02 · 0:06</figcaption>
+      </figure>
+      <figure class="cardv c3">
+        <div class="vert"><div class="shot"><video class="vid" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" poster="/static/media/sample-3-poster.webp" data-src="/static/media/sample-3.mp4"></video></div><p class="cap">It was never the <em>budget</em></p></div>
+        <figcaption>Sample cut 03 · 0:06</figcaption>
+      </figure>
+    </div>
+    <p class="note">Sample stock footage from Mixkit. Captions are illustrative.</p>
+  </div>
+</section>
+
+<section class="wrap how" id="how">
+  <h2 class="rvl">One link.<br>Three steps.</h2>
+  <div class="grid3">
+    <div class="step rvl"><span>01</span><h3>Drop in the long video</h3><p>Paste a link or choose a file. Quimzo transcribes every word on this computer.</p></div>
+    <div class="step rvl"><span>02</span><h3>Get ranked moments</h3><p>See each clip's hook, score, and the reason it was picked.</p></div>
+    <div class="step rvl"><span>03</span><h3>Approve what's good</h3><p>Watch each cut with its captions, then download a Short ready to post.</p></div>
+  </div>
+</section>
+
+<section class="rev" id="review"><div class="wrap revin">
+  <div>
+    <h2 class="rvl">AI makes the cut. You make the call.</h2>
+    <ul class="facts">
+      <li>Read the transcript as it plays.</li>
+      <li>See why every moment was picked.</li>
+      <li>Nothing posts. You keep what you approve.</li>
+    </ul>
+  </div>
+  <div class="tray" aria-label="Try the review, using sample clips">
+    <div id="deckbox" style="display:contents">
+      <div class="deck" style="perspective:900px">
+        <div class="vert" id="deckcard">
+          <span class="chip" id="deckchip"></span>
+          <div class="shot"><video class="vid" id="deckvid" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" poster="/static/media/sample-1-poster.webp" data-src="/static/media/sample-1.mp4"></video></div>
+          <p class="cap" id="deckcap"></p>
+        </div>
+      </div>
+      <div class="decide">
+        <button type="button" class="btn ghost" id="rej">Reject</button>
+        <button type="button" class="btn white" id="app">Approve</button>
+      </div>
+    </div>
+    <div class="donebox" id="donebox" role="status" hidden>
+      <strong id="donetext"></strong>
+      <button type="button" class="btn ghost" id="again">Review again</button>
+    </div>
+    <div class="reelrow" id="reel" aria-label="Your decisions"></div>
+    <p class="note">Sample stock footage from Mixkit. Captions are illustrative.</p>
+  </div>
+</div></section>
+
+<section class="wrap end" id="local">
+  <h2 class="rvl">Your next ten Shorts are already filmed.</h2>
+  <p>Runs on this computer. No account. Your videos never leave it.</p>
+  <a class="btn" href="/studio">Start clipping</a>
+</section>
+<footer class="wrap"><div class="foot"><span>quimzo</span><span>Use videos you own or have permission to clip.</span></div></footer>
+</main>
+
+<script>
+/* Stock footage: loaded when near the viewport, played only while on screen, poster only under reduced motion. */
+var videos = [].slice.call(document.querySelectorAll("video.vid"));
+var rm = matchMedia("(prefers-reduced-motion: reduce)");
+function attach(v) {
+  if (rm.matches || v.dataset.load !== "1" || !v.dataset.src) return;
+  if (v.getAttribute("src") !== v.dataset.src) v.src = v.dataset.src;
+}
+function run(v) {
+  if (rm.matches || v.dataset.live !== "1") { v.pause(); return; }
+  attach(v);
+  var p = v.play(); if (p && p.catch) p.catch(function () {});
+}
+function setVideo(v, name) {
+  v.dataset.src = "/static/media/" + name + ".mp4";
+  v.poster = "/static/media/" + name + "-poster.webp";
+  v.removeAttribute("src"); v.load();
+  attach(v); run(v);
+}
+if ("IntersectionObserver" in window) {
+  var near = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.dataset.load = "1"; attach(e.target); near.unobserve(e.target); } }); }, { rootMargin: "300px 0px" });
+  var live = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.dataset.live = e.isIntersecting ? "1" : ""; run(e.target); }); }, { threshold: 0.1 });
+  videos.forEach(function (v) { v.muted = true; near.observe(v); live.observe(v); });
+  var onRm = function () { videos.forEach(run); };
+  if (rm.addEventListener) rm.addEventListener("change", onRm);
+}
+</script>
+<script>
+/* The "try the review" demo in the dark section: sample clips only, nothing is saved or sent. */
+(function () {
+  var SAMPLES = [
+    { id: "01", len: "0:06", lead: "Start with the", word: "ending", v: "sample-1" },
+    { id: "02", len: "0:06", lead: "Nobody told me", word: "this", v: "sample-2" },
+    { id: "03", len: "0:06", lead: "It was never the", word: "budget", v: "sample-3" }
+  ];
+  var i = 0, marks = [], busy = false, timer = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var card = $("deckcard"), cap = $("deckcap"), reel = $("reel");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function paint() {
+    var done = i >= SAMPLES.length;
+    $("deckbox").hidden = done;
+    $("deckbox").style.display = done ? "none" : "contents";
+    $("donebox").hidden = !done;
+    if (!done) {
+      var s = SAMPLES[i];
+      $("deckchip").textContent = "Sample · " + s.len;
+      cap.textContent = s.lead + " ";
+      var em = document.createElement("em");
+      em.textContent = s.word;
+      cap.appendChild(em);
+      card.className = "vert";
+      setVideo($("deckvid"), s.v);
+    } else {
+      var kept = marks.filter(function (m) { return m === "approved"; }).length;
+      $("donetext").textContent = kept + " approved";
+    }
+    reel.textContent = "";
+    SAMPLES.forEach(function (s, n) {
+      var slot = document.createElement("span");
+      var m = marks[n];
+      slot.className = "slot " + (m || "pending");
+      slot.textContent = m === "approved" ? "Kept" : m === "rejected" ? "Dropped" : s.id;
+      reel.appendChild(slot);
+    });
+  }
+  function decide(status) {
+    if (busy) return;
+    busy = true;
+    card.className = "vert left-" + status;
+    clearTimeout(timer);
+    timer = setTimeout(function () { marks.push(status); i++; busy = false; paint(); }, reduce.matches ? 0 : 470);
+  }
+  $("app").addEventListener("click", function () { decide("approved"); });
+  $("rej").addEventListener("click", function () { decide("rejected"); });
+  $("again").addEventListener("click", function () { i = 0; marks = []; paint(); });
+  paint();
+})();
+</script>
+</body>
+</html>

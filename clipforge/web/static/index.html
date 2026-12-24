@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F7F5">
+  <title>Quimzo studio</title>
+  <meta name="description" content="Quimzo studio: find the moments worth posting, cut them vertical, and review each clip. Runs on this computer. No account.">
+  <link rel="icon" type="image/svg+xml" href="/static/brand/quimzo-icon.svg">
+  <link rel="apple-touch-icon" href="/static/brand/quimzo-icon-512.png">
+  <link rel="preload" href="/static/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/GeistMono-Latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/fonts/fonts.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-view="loading">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="offline" id="offline" role="alert" hidden>Can't reach Quimzo. Is it still running in your terminal? Retrying…</div>
+
+  <header class="bar" id="bar">
+    <a class="logo" href="#/" aria-label="quimzo studio home"><img src="/static/brand/quimzo-logo.svg" alt="quimzo" width="101" height="26"></a>
+    <div class="bar-mid" id="bar-mid"></div>
+    <div class="bar-right" id="bar-right"></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Loading (before the first answer from the server) -->
+    <section class="v-loading" id="v-loading" aria-label="Loading" aria-busy="true">
+      <p class="mono">Loading projects…</p>
+      <div class="load-bar" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- Home: new project + recent projects -->
+    <section class="v-home" id="v-home" hidden>
+      <section class="panel" aria-labelledby="new-title">
+        <h1 id="new-title">What are we cutting today?</h1>
+        <form id="job-form" novalidate>
+          <div class="compose" id="source-field">
+            <div class="srcrow">
+              <label class="sr" for="source">Video link or file</label>
+              <input id="source" type="text" autocomplete="off" spellcheck="false" aria-describedby="source-hint"
+                     placeholder="Paste a video link or C:\Videos\talk.mp4">
+              <div class="filechip" id="file-chip" hidden>
+                <span class="file-name" id="file-name"></span><span class="mono" id="file-size"></span>
+                <button type="button" class="linkish" id="file-clear" aria-label="Remove chosen file">Remove</button>
+              </div>
+              <button type="button" class="btn ghost pick" id="pick">Choose file</button>
+              <input type="file" id="file" accept="video/*,.mp4,.mkv,.mov,.webm,.m4v" hidden>
+              <button type="submit" class="btn start" id="submit">Start</button>
+            </div>
+            <p class="sr" id="source-hint">A public video link, a full path to a video on this computer, or a file you choose.</p>
+
+            <div class="opts-bar">
+              <div class="modes" role="radiogroup" aria-label="Project type" id="mode">
+                <button type="button" role="radio" data-mode="auto" aria-checked="true">Find clips for me</button>
+                <button type="button" role="radio" data-mode="manual" aria-checked="false" tabindex="-1">I'll choose the times</button>
+              </div>
+              <div class="stepper" role="group" aria-labelledby="clips-label" id="opts-auto">
+                <button type="button" data-step="-1" aria-label="Fewer clips">−</button>
+                <span id="clips-label"><output id="clips" aria-live="polite">5</output> clips</span>
+                <button type="button" data-step="1" aria-label="More clips">+</button>
+              </div>
+            </div>
+            <p class="auto-facts" id="auto-facts"><span>20–60 seconds</span><span>Captions on</span><span>Ranked best first</span></p>
+
+            <div class="opts-manual" id="opts-manual" hidden>
+              <div class="times">
+                <label>Start<input id="start" class="mono" type="text" inputmode="decimal" autocomplete="off" placeholder="1:05" aria-describedby="time-hint"></label>
+                <label>End<input id="end" class="mono" type="text" inputmode="decimal" autocomplete="off" placeholder="1:35" aria-describedby="time-hint"></label>
+                <p class="length mono" id="length" aria-live="polite"></p>
+              </div>
+              <p class="hint mono" id="time-hint">Seconds (90), minutes:seconds (1:30) or h:mm:ss (1:02:30).</p>
+              <label class="check"><input type="checkbox" id="captions" checked><span class="box" aria-hidden="true"></span><span>Burn in captions <span class="hint">transcribed on this computer</span></span></label>
+            </div>
+          </div>
+
+          <div class="notice" id="key-notice" hidden>
+            <strong class="notice-title">Find clips needs a Gemini API key</strong>
+            Only the transcript text goes to Google's free Gemini API; the video stays here. Add the key yourself. Never paste it into a chat or this page.
+            <ol>
+              <li>Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></li>
+              <li>Create <code>.env</code> in <code id="key-folder">the project folder</code> containing <code>GEMINI_API_KEY=your-key</code></li>
+              <li>Press Check again. No restart needed.</li>
+            </ol>
+            <button type="button" class="btn ghost small" id="key-recheck">Check again</button>
+          </div>
+
+          <div class="form-error" id="form-error" role="alert" hidden></div>
+          <p class="privacy" id="privacy"></p>
+        </form>
+      </section>
+
+      <section class="recent" aria-labelledby="recent-title">
+        <div class="recent-head"><h2 id="recent-title">Recent projects</h2><a href="#/projects" id="view-all">View all</a></div>
+        <div class="rows" id="recent"></div>
+      </section>
+    </section>
+
+    <!-- All projects -->
+    <section class="v-projects" id="v-projects" hidden>
+      <div class="recent-head"><h1 class="page-title">Projects</h1><a href="#/" class="btn">New project</a></div>
+      <div id="all-projects"></div>
+    </section>
+
+    <!-- One job: Working (progress, waiting, failed, cancelled) or Review. Built by app.js -->
+    <section class="v-work page wide" id="v-work" hidden></section>
+    <section class="v-review" id="v-review" hidden></section>
+  </main>
+
+  <dialog class="dlg" id="setup" aria-labelledby="setup-title">
+    <div class="dlg-head"><h2 id="setup-title">Setup</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <ul class="checks" id="setup-list"></ul>
+    <p class="hint">Clips are saved in <code id="out-dir"></code></p>
+  </dialog>
+
+  <dialog class="dlg" id="keys" aria-labelledby="keys-title">
+    <div class="dlg-head"><h2 id="keys-title">Keyboard shortcuts</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <dl class="keys">
+      <div><dt><kbd>←</kbd><kbd>→</kbd> or <kbd>J</kbd><kbd>K</kbd></dt><dd>Previous or next clip</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>Play or pause</dd></div>
+      <div><dt><kbd>A</kbd></dt><dd>Approve (press again to undo)</dd></div>
+      <div><dt><kbd>X</kbd></dt><dd>Reject (press again to undo)</dd></div>
+      <div><dt><kbd>D</kbd></dt><dd>Download the clip (approved only)</dd></div>
+      <div><dt><kbd>[</kbd><kbd>]</kbd></dt><dd>Previous or next project</dd></div>
+      <div><dt><kbd>N</kbd></dt><dd>New project</dd></div>
+      <div><dt><kbd>O</kbd></dt><dd>Open the output folder</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
+      <div><dt>On the timeline</dt><dd><kbd>←</kbd><kbd>→</kbd> 1 s, <kbd>Shift</kbd> 5 s, <kbd>Home</kbd> <kbd>End</kbd></dd></div>
+    </dl>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+<script>document.querySelector(".skip").addEventListener("click",function(e){e.preventDefault();document.getElementById("main").focus();});</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+/* Quimzo type: Geist and Geist Mono, self-hosted (SIL Open Font License, see OFL-Geist.txt). Variable fonts, Latin subset. */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/Geist-Latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/static/fonts/GeistMono-Latin.woff2") format("woff2");
+}
